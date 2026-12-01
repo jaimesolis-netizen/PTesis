@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proyecto de Tesis · Noticing y epigenética</title>
+
+<!-- Tipografías: Poppins (titulares, como en el manual Centenario) + Source Serif 4 (citas y voz académica) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES (TEMA)
+   Paleta oficial — Manual de Normas Gráficas Logo 100 años PUCV (jun. 2025)
+   =========================================== */
+:root {
+    --crudo:   #ece5e0;   /* fondo prioritario del logo a color */
+    --white:   #ffffff;
+    --navy:    #24588d;
+    --blue:    #1d71b8;
+    --cerulean:#008cba;
+    --sky:     #36a9e1;
+    --pale:    #a3d1e3;
+    --red:     #e73a34;
+    --coral:   #ee7269;
+    --purple:  #9366a9;
+    --yellow:  #f4ce46;
+    --teal:    #30b6be;
+    --ink:     #17375a;   /* texto de cuerpo: navy oscurecido para lectura */
+    --muted:   #5b7189;
+
+    --stage-bg: #d9d1cb;
+    --slide-bg: var(--crudo);
+
+    --font-display: 'Poppins', sans-serif;
+    --font-serif: 'Source Serif 4', Georgia, serif;
+
+    --pad-x: 110px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES (viewport-base.css)
+   =========================================== */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg, #000); }
+.deck-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--slide-bg, #fff); }
+.slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: var(--slide-bg, #fff); }
+.slide.active, .slide.visible { visibility: visible; opacity: 1; pointer-events: auto; z-index: 1; }
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 1000; }
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+    .deck-viewport { position: static; overflow: visible; background: #fff; }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+    .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .deck-controls { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+}
+
+/* ===========================================
+   BASE TIPOGRÁFICA
+   =========================================== */
+body { font-family: var(--font-display); color: var(--ink); -webkit-font-smoothing: antialiased; }
+.serif { font-family: var(--font-serif); }
+em, .em { font-style: normal; color: var(--red); }
+.cite { font: 400 20px/1.4 var(--font-display); color: var(--muted); }
+
+/* ===========================================
+   ANIMACIONES — se activan con .visible en la diapositiva
+   =========================================== */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.slide.visible .reveal { opacity: 1; transform: none; }
+.slide.visible .d1 { transition-delay: .08s; } .slide.visible .d2 { transition-delay: .18s; }
+.slide.visible .d3 { transition-delay: .28s; } .slide.visible .d4 { transition-delay: .38s; }
+.slide.visible .d5 { transition-delay: .48s; } .slide.visible .d6 { transition-delay: .58s; }
+.slide.visible .d7 { transition-delay: .68s; } .slide.visible .d8 { transition-delay: .78s; }
+
+/* Teselas de la grilla: aparecen con un pequeño "pop" escalonado */
+.tile { display: block; opacity: 0; transform: scale(.85); transition: opacity .5s var(--ease), transform .6s var(--ease); }
+.slide.visible .tile { opacity: 1; transform: none; }
+
+/* ===========================================
+   CHROME DE DIAPOSITIVA (plantilla "Base PPT" Centenario)
+   Franja de grilla al pie + logo 100 años a la derecha
+   =========================================== */
+.foot { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none; }
+.foot .strip { position: absolute; left: 0; bottom: 0; width: 1600px; height: 52px; display: flex; overflow: hidden; }
+.foot .strip img { width: 52px; height: 52px; flex: none; }
+.foot .logo { position: absolute; right: 64px; bottom: 10px; height: 84px; }
+.pagenum { position: absolute; top: 58px; right: 72px; font: 500 20px var(--font-display); color: var(--muted); letter-spacing: .12em; }
+
+/* Encabezado estándar */
+.hdr { position: absolute; left: var(--pad-x); top: 78px; right: 260px; }
+.kicker { display: flex; align-items: center; gap: 16px; font: 600 21px var(--font-display); letter-spacing: .2em; text-transform: uppercase; color: var(--blue); }
+.kicker img { width: 34px; height: 34px; }
+.title { font: 600 60px/1.12 var(--font-display); color: var(--navy); margin-top: 20px; letter-spacing: -.012em; }
+.body { position: absolute; left: var(--pad-x); right: var(--pad-x); top: 300px; bottom: 150px; }
+
+/* Tarjetas */
+.card { background: var(--white); padding: 40px 44px; position: relative; }
+.card .bar { position: absolute; left: 0; top: 0; right: 0; height: 10px; }
+.card h3 { font: 600 34px/1.2 var(--font-display); color: var(--navy); }
+.card p { font: 400 26px/1.45 var(--font-display); color: var(--ink); margin-top: 14px; }
+.tag { display: inline-block; font: 600 18px var(--font-display); letter-spacing: .12em; text-transform: uppercase; padding: 6px 14px; color: var(--white); }
+
+/* ===========================================
+   PORTADA (plantilla "Portada PPT": columna de grilla a la izquierda)
+   =========================================== */
+.cover-grid { position: absolute; left: 0; top: 0; width: 540px; height: 1080px; display: grid; grid-template-columns: repeat(2, 270px); grid-template-rows: repeat(4, 270px); }
+.cover-grid img { width: 270px; height: 270px; }
+.cover-main { position: absolute; left: 660px; right: 110px; top: 92px; bottom: 80px; display: flex; flex-direction: column; }
+.cover-main .logo { width: 470px; }
+.cover-main .kicker { margin-top: 64px; }
+.cover-main h1 { font: 600 70px/1.08 var(--font-display); color: var(--navy); margin-top: 26px; letter-spacing: -.02em; }
+.cover-main .sub { font: italic 400 34px/1.38 var(--font-serif); color: var(--ink); margin-top: 28px; max-width: 1080px; }
+.cover-main .author { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; border-top: 2px solid rgba(36,88,141,.25); padding-top: 26px; }
+.cover-main .author b { font: 600 30px var(--font-display); color: var(--navy); display: block; }
+.cover-main .author span { font: 400 23px var(--font-display); color: var(--muted); }
+
+/* ===========================================
+   SEPARADORES DE SECCIÓN (grilla completa a la derecha)
+   =========================================== */
+.sec-grid { position: absolute; right: 0; top: 0; width: 810px; height: 1080px; display: grid; grid-template-columns: repeat(3, 270px); grid-template-rows: repeat(4, 270px); }
+.sec-grid img { width: 270px; height: 270px; }
+.sec-main { position: absolute; left: var(--pad-x); top: 0; bottom: 0; width: 900px; display: flex; flex-direction: column; justify-content: center; }
+.sec-num { font: 700 230px/0.9 var(--font-display); color: var(--sky); letter-spacing: -.04em; }
+.sec-main h2 { font: 600 92px/1.04 var(--font-display); color: var(--navy); margin-top: 26px; letter-spacing: -.02em; }
+.sec-main p { font: italic 400 36px/1.4 var(--font-serif); color: var(--ink); margin-top: 30px; max-width: 760px; }
+.sec-logo { position: absolute; left: var(--pad-x); bottom: 56px; height: 92px; }
+
+/* ===========================================
+   COMPONENTES ESPECÍFICOS
+   =========================================== */
+/* Ruta (agenda) */
+.route { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 34px; height: 100%; }
+.route .item { background: var(--white); display: flex; align-items: center; gap: 34px; padding: 0 40px; }
+.route .item img { width: 120px; height: 120px; flex: none; }
+.route .item b { display: block; font: 700 26px var(--font-display); color: var(--sky); letter-spacing: .1em; }
+.route .item span { display: block; font: 600 34px/1.2 var(--font-display); color: var(--navy); margin-top: 6px; }
+
+/* Dos creencias */
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; height: 100%; }
+.belief { background: var(--white); padding: 52px 56px; display: flex; flex-direction: column; position: relative; }
+.belief .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; }
+.belief h3 { font: 600 46px var(--font-display); }
+.belief .def { font: 400 30px/1.4 var(--font-display); color: var(--ink); margin-top: 18px; }
+.belief .q { margin-top: auto; font: italic 400 46px/1.25 var(--font-serif); color: var(--navy); padding-top: 30px; border-top: 2px dashed rgba(36,88,141,.25); }
+.belief .q small { display: block; font: 400 21px var(--font-display); font-style: normal; color: var(--muted); margin-top: 14px; }
+
+/* Cifra grande */
+.bignum { font: 700 220px/0.9 var(--font-display); color: var(--red); letter-spacing: -.04em; }
+
+/* Statement */
+.statement { position: absolute; left: var(--pad-x); right: 300px; top: 230px; }
+.statement blockquote { font: 400 66px/1.2 var(--font-serif); color: var(--navy); letter-spacing: -.01em; }
+.statement .cite { margin-top: 28px; font-size: 24px; }
+.statement .then { margin-top: 70px; display: flex; align-items: center; gap: 30px; font: 500 38px/1.3 var(--font-display); color: var(--ink); }
+.statement .then .arrow { flex: none; width: 90px; height: 90px; background: var(--red); color: #fff; display: grid; place-items: center; font: 600 48px var(--font-display); }
+
+/* Flecha simple */
+.arr { font: 600 46px var(--font-display); color: var(--sky); }
+
+/* ALACT */
+.alact { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
+.alact .st { background: var(--white); padding: 30px 28px 34px; min-height: 250px; position: relative; }
+.alact .st .n { font: 700 64px/1 var(--font-display); }
+.alact .st b { display: block; font: 700 22px var(--font-display); letter-spacing: .14em; text-transform: uppercase; margin-top: 16px; }
+.alact .st span { display: block; font: 500 27px/1.3 var(--font-display); color: var(--navy); margin-top: 10px; }
+
+/* Niveles van Es */
+.levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.levels div { padding: 22px 26px; color: #fff; font: 600 27px var(--font-display); }
+.levels div small { display: block; font: 400 20px var(--font-display); opacity: .92; margin-top: 4px; }
+
+/* Matriz de criterios */
+.crit { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
+.crit .card p { font-size: 25px; }
+
+/* Pregunta */
+.question { position: absolute; left: var(--pad-x); right: 300px; top: 290px; }
+.question p { font: 400 60px/1.28 var(--font-serif); color: var(--navy); letter-spacing: -.01em; }
+.question p strong { font-weight: 600; color: var(--blue); }
+.question .open { font: 600 220px/0.6 var(--font-serif); color: var(--yellow); position: absolute; left: -10px; top: -70px; z-index: -1; }
+
+/* Objetivos */
+.og { font: 400 30px/1.42 var(--font-serif); color: var(--ink); max-width: 1500px; }
+.oes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; margin-top: 46px; }
+.oes .card { padding: 34px 34px 38px; }
+.oes .card .tag { margin-bottom: 18px; }
+.oes .card p { font-size: 24px; margin-top: 0; line-height: 1.42; }
+.oes .card .role { display: block; font: 600 20px var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 18px; }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; }
+.stat { background: var(--white); padding: 34px 36px; }
+.stat b { display: block; font: 700 88px/1 var(--font-display); letter-spacing: -.03em; }
+.stat span { display: block; font: 500 25px/1.35 var(--font-display); color: var(--ink); margin-top: 12px; }
+
+/* Taller (mesociclos) */
+.meso-row { display: grid; grid-template-columns: 170px repeat(4, 1fr) 170px; gap: 18px; align-items: stretch; }
+.prepost { border: 3px dashed var(--red); display: flex; flex-direction: column; justify-content: center; padding: 20px; text-align: center; }
+.prepost b { font: 700 20px var(--font-display); color: var(--red); letter-spacing: .14em; }
+.prepost span { font: 500 21px/1.3 var(--font-display); color: var(--navy); margin-top: 8px; }
+.meso { background: var(--white); display: flex; flex-direction: column; }
+.meso .h { padding: 18px 24px; color: #fff; }
+.meso .h small { display: block; font: 600 17px var(--font-display); letter-spacing: .16em; opacity: .9; }
+.meso .h b { display: block; font: 600 30px var(--font-display); margin-top: 2px; }
+.meso p { font: 400 22px/1.35 var(--font-display); padding: 18px 24px 0; color: var(--ink); }
+.meso .micro { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; padding: 18px 24px 22px; margin-top: auto; }
+.meso .micro span { font: 600 19px/1.2 var(--font-display); text-align: center; padding: 10px 4px; color: #fff; }
+.iter { display: grid; grid-template-columns: 1fr 60px 1fr 60px 1fr 60px 1fr; align-items: center; margin-top: 44px; }
+.iter .box { padding: 22px 26px; background: var(--white); }
+.iter .box.alt { background: transparent; border: 3px solid var(--yellow); }
+.iter .box b { display: block; font: 600 26px var(--font-display); color: var(--navy); }
+.iter .box span { display: block; font: 400 21px/1.3 var(--font-display); color: var(--muted); margin-top: 4px; }
+.iter .arr { text-align: center; font-size: 38px; }
+
+/* Instrumentos */
+.inst { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.inst .card { padding: 34px 32px; }
+.inst .card h3 { font-size: 29px; margin-top: 16px; }
+.inst .card p { font-size: 22px; line-height: 1.42; }
+.sources { display: grid; grid-template-columns: 220px repeat(3, 1fr); gap: 24px; margin-top: 40px; align-items: center; }
+.sources > b { font: 700 20px var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--blue); }
+.sources .src { border-left: 8px solid var(--teal); padding: 14px 22px; background: rgba(255,255,255,.55); }
+.sources .src strong { display: block; font: 600 24px var(--font-display); color: var(--navy); }
+.sources .src span { display: block; font: 400 20px/1.3 var(--font-display); color: var(--muted); margin-top: 2px; }
+
+/* Filas numeradas (diapositiva de análisis y ética) */
+.rowc { background: var(--white); display: flex; align-items: center; gap: 26px; padding: 0 30px; }
+.rowc .num { font: 700 56px/1 var(--font-display); flex: none; width: 44px; }
+.rowc b { display: block; font: 600 26px/1.2 var(--font-display); color: var(--navy); }
+.rowc p { font: 400 21px/1.38 var(--font-display); color: var(--ink); margin-top: 4px; }
+
+/* Listas con viñeta geométrica */
+.list { list-style: none; }
+.list li { position: relative; padding-left: 44px; font: 400 26px/1.4 var(--font-display); color: var(--ink); margin-top: 18px; }
+.list li::before { content: ""; position: absolute; left: 0; top: 11px; width: 18px; height: 18px; background: var(--sky); }
+.list li b { font-weight: 600; color: var(--navy); }
+.list.red li::before { background: var(--red); border-radius: 50%; }
+
+/* Gantt */
+/* .gantt usa el posicionamiento absoluto de .body */
+.g-head, .g-row { display: grid; grid-template-columns: 430px 1fr; }
+.g-head .cols, .g-row .track { display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+.g-head .cols div { background: var(--navy); color: #fff; padding: 12px 18px; border-right: 3px solid var(--crudo); }
+.g-head .cols div b { display: block; font: 600 24px var(--font-display); }
+.g-head .cols div span { display: block; font: 400 18px var(--font-display); opacity: .85; }
+.g-row { height: 82px; border-bottom: 1px solid rgba(36,88,141,.18); }
+.g-row .lab { display: flex; align-items: center; gap: 16px; font: 500 24px/1.2 var(--font-display); color: var(--navy); padding-right: 20px; }
+.g-row .lab i { width: 14px; height: 40px; flex: none; }
+.g-row .track > div.sep { border-right: 2px dotted rgba(36,88,141,.2); }
+.bar-g { position: absolute; top: 20px; height: 42px; display: flex; align-items: center; padding: 0 14px; font: 600 17px var(--font-display); color: #fff; white-space: nowrap; overflow: hidden; }
+.dia { position: absolute; top: 27px; width: 28px; height: 28px; transform: translateX(-50%) rotate(45deg); }
+.g-legend { display: flex; gap: 40px; margin-top: 26px; font: 400 20px var(--font-display); color: var(--muted); }
+.g-legend span { display: inline-flex; align-items: center; gap: 12px; }
+.g-legend i { display: inline-block; width: 18px; height: 18px; transform: rotate(45deg); }
+
+/* Cierre */
+.close-grid { position: absolute; left: 0; top: 0; width: 1920px; height: 270px; display: flex; }
+.close-grid img { width: 270px; height: 270px; flex: none; }
+.close-main { position: absolute; left: 0; right: 0; top: 330px; text-align: center; }
+.close-main h2 { font: 600 150px/1 var(--font-display); color: var(--navy); letter-spacing: -.03em; }
+.close-main p { font: italic 400 36px/1.4 var(--font-serif); color: var(--ink); margin-top: 26px; }
+.close-main .who { font: 500 26px var(--font-display); color: var(--muted); margin-top: 18px; }
+.close-logo { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: 70px; height: 150px; }
+
+/* ===========================================
+   CONTROLES FUERA DEL ESCENARIO (progreso + modo edición)
+   =========================================== */
+.progress { position: fixed; left: 0; top: 0; height: 4px; background: var(--red); z-index: 1000; transition: width .4s var(--ease); }
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle { position: fixed; top: 16px; left: 16px; z-index: 10001; width: 48px; height: 48px; border: 0; background: var(--navy); color: #fff; font: 600 20px var(--font-display); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-toggle.active { background: var(--red); }
+body.editing [contenteditable="true"] { outline: 2px dashed rgba(231,58,52,.5); outline-offset: 4px; }
+
+/* Agradecimientos */
+.thx { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 28px; bottom: 150px; }
+.thx-card { background: var(--white); position: relative; display: flex; align-items: center; gap: 36px; padding: 0 48px 0 62px; }
+.thx-card > i { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; }
+.thx-card > img { width: 110px; height: 110px; flex: none; }
+.thx-card small { display: block; font: 600 19px var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.thx-card h3 { font: 600 34px/1.2 var(--font-display); color: var(--navy); margin-top: 8px; }
+.thx-card p { font: 400 24px/1.4 var(--font-display); color: var(--ink); margin-top: 10px; }
+.close-main .mail { display: inline-block; margin-top: 30px; padding: 14px 34px; background: var(--navy); color: #fff; font: 500 34px var(--font-display); letter-spacing: .01em; text-decoration: none; }
+.close-main .mail:hover { background: var(--blue); }
+
+/* ===========================================
+   ÍNDICE EMERGENTE (botón ☰ o tecla I)
+   =========================================== */
+/* El botón vive dentro del escenario 1920×1080 y cambia de lugar según el tipo de diapositiva */
+.toc-btn { position: absolute; z-index: 50; display: flex; align-items: center; gap: 12px; border: 0; background: var(--navy); color: #fff; font: 600 19px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; padding: 14px 20px; cursor: pointer; opacity: .45; transition: opacity .25s ease; }
+.toc-btn:hover, .toc-btn:focus-visible, body.toc-open .toc-btn { opacity: 1; }
+.toc-btn[data-pos="cover"]   { top: 44px; right: 60px; }                 /* portada: esquina superior derecha, lejos de grilla y logo */
+.toc-btn[data-pos="section"] { left: 350px; bottom: 77px; }              /* secciones: junto al logo, abajo a la izquierda */
+.toc-btn[data-pos="content"] { top: 46px; right: 200px; }                /* contenido: arriba, al lado del número de página */
+.toc-btn[data-pos="close"]   { right: 90px; bottom: 120px; }             /* cierre: abajo a la derecha */
+body.editing .toc-btn { display: none; }
+.toc-btn .bars { width: 20px; height: 14px; background: linear-gradient(#fff 0 2px, transparent 2px 6px, #fff 6px 8px, transparent 8px 12px, #fff 12px 14px); }
+.toc { position: fixed; inset: 0; z-index: 1003; background: rgba(23,55,90,.45); display: flex; justify-content: flex-end; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.toc.open { opacity: 1; pointer-events: auto; }
+.toc-panel { width: min(440px, 92vw); height: 100%; overflow-y: auto; background: var(--crudo); color: var(--ink); font-family: var(--font-display); transform: translateX(40px); transition: transform .35s var(--ease); display: flex; flex-direction: column; }
+.toc.open .toc-panel { transform: none; }
+.toc-tiles { display: flex; height: 40px; flex: none; }
+.toc-tiles img { width: 40px; height: 40px; flex: none; }
+.toc-head { display: flex; justify-content: space-between; align-items: center; padding: 22px 26px 14px; border-bottom: 3px solid var(--navy); margin: 0 0 6px; }
+.toc-head h2 { font: 600 28px/1 var(--font-display); color: var(--navy); }
+.toc-close { border: 0; background: transparent; color: var(--navy); font: 400 30px/1 var(--font-display); cursor: pointer; padding: 0 4px; }
+.toc-list { padding: 0 14px; }
+.toc-list button { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: 14px 40px 1fr auto; gap: 12px; align-items: center; padding: 13px 12px; border-bottom: 1px solid rgba(36,88,141,.15); }
+.toc-list button:hover, .toc-list button:focus-visible { background: var(--white); }
+.toc-list button.current { background: var(--navy); color: #fff; }
+.toc-list i { width: 14px; height: 14px; }
+.toc-list .n { font: 700 18px/1 var(--font-display); color: var(--sky); }
+.toc-list .t { font: 500 17px/1.25 var(--font-display); }
+.toc-list .k { font: 400 13px var(--font-display); opacity: .6; }
+.toc-list button.current .n { color: var(--pale); }
+.toc-hint { margin-top: auto; padding: 18px 26px 22px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.pagenum { cursor: pointer; }
+.route .item[data-go] { cursor: pointer; transition: transform .2s ease; }
+.route .item[data-go]:hover { transform: translateY(-4px); }
+@media print { .toc-btn, .toc { display: none !important; } }
+
+/* Ejemplos en las tarjetas de creencias */
+.exs { list-style: none; margin-top: 26px; margin-bottom: 22px; display: flex; flex-direction: column; gap: 16px; }
+.exs li { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: baseline; padding-bottom: 16px; border-bottom: 1px solid rgba(36,88,141,.12); }
+.exs li:last-child { border-bottom: 0; padding-bottom: 0; }
+.exd { font: 600 17px var(--font-display); letter-spacing: .14em; text-transform: uppercase; }
+.exq { font: italic 400 26px/1.3 var(--font-serif); color: var(--ink); }
+.belief:has(.exs) { padding: 38px 50px 34px; }
+.belief:has(.exs) h3 { font-size: 42px; }
+.belief:has(.exs) .def { font-size: 26px; margin-top: 10px; }
+.belief:has(.exs) .q { font-size: 38px; padding-top: 20px; }
+.belief:has(.exs) .q small { font-size: 19px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Modo edición (E)" aria-label="Modo edición">✎</button>
+
+<button class="toc-btn" id="tocBtn" aria-label="Abrir índice (I)" aria-expanded="false" aria-controls="toc"><span class="bars"></span>Índice</button>
+<div class="toc" id="toc" role="dialog" aria-modal="true" aria-label="Índice de la presentación">
+    <div class="toc-panel">
+        <div class="toc-tiles" data-tiles="01,02,03,04,05,06,07,08,09,10,11"></div>
+        <div class="toc-head"><h2>Índice</h2><button class="toc-close" id="tocClose" aria-label="Cerrar índice">×</button></div>
+        <div class="toc-list" id="tocList"></div>
+        <p class="toc-hint">Pulsa <b>I</b> para abrir o cerrar · <b>Esc</b> para cerrar · <b>1–9</b> salta a la sección con ese número.</p>
+    </div>
+</div>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- =========================================================
+     01 · PORTADA
+     ========================================================= -->
+<section class="slide" data-toc="Portada" data-chrome="none">
+    <div class="cover-grid">
+        <img class="tile" style="transition-delay:.05s" src="assets/t01.png" alt="">
+        <img class="tile" style="transition-delay:.12s" src="assets/t02.png" alt="">
+        <img class="tile" style="transition-delay:.19s" src="assets/t04.png" alt="">
+        <img class="tile" style="transition-delay:.26s" src="assets/t05.png" alt="">
+        <img class="tile" style="transition-delay:.33s" src="assets/t07.png" alt="">
+        <img class="tile" style="transition-delay:.40s" src="assets/t08.png" alt="">
+        <img class="tile" style="transition-delay:.47s" src="assets/t11.png" alt="">
+        <img class="tile" style="transition-delay:.54s" src="assets/t12.png" alt="">
+    </div>
+    <div class="cover-main">
+        <img class="logo reveal d1" src="assets/logo-100.png" alt="Logo 100 años PUCV">
+        <div class="kicker reveal d2"><img src="assets/t03.png" alt="">Proyecto de tesis · Doctorado en Didáctica de las Ciencias</div>
+        <h1 class="reveal d3">Noticing y práctica reflexiva en la enseñanza de la epigenética</h1>
+        <p class="sub reveal d4">Condiciones para el tránsito reflexivo en las creencias teleológicas y deterministas de profesores de química y biología en formación</p>
+        <div class="author reveal d5">
+            <div><b>Jaime Solís-Pinilla</b><span>Pontificia Universidad Católica de Valparaíso</span></div>
+            <span>2026</span>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     02 · RUTA
+     ========================================================= -->
+<section class="slide" data-toc="Ruta de la presentación">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t09.png" alt="">Ruta de la presentación</div>
+        <h2 class="title reveal d2">Seis paradas</h2>
+    </div>
+    <div class="body" style="top:290px">
+        <div class="route">
+            <div class="item reveal d2"><img src="assets/t06.png" alt=""><div><b>01</b><span>El problema y su relevancia</span></div></div>
+            <div class="item reveal d3"><img src="assets/t08.png" alt=""><div><b>02</b><span>Marco teórico</span></div></div>
+            <div class="item reveal d4"><img src="assets/t05.png" alt=""><div><b>03</b><span>Pregunta y objetivos</span></div></div>
+            <div class="item reveal d5"><img src="assets/t02.png" alt=""><div><b>04</b><span>Metodología: IBD y taller</span></div></div>
+            <div class="item reveal d6"><img src="assets/t07.png" alt=""><div><b>05</b><span>Análisis, rigor y ética</span></div></div>
+            <div class="item reveal d7"><img src="assets/t12.png" alt=""><div><b>06</b><span>Cronograma y producto</span></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     03 · SECCIÓN 01
+     ========================================================= -->
+<section class="slide" data-toc="El problema y su relevancia" data-toc-n="01" data-chrome="section">
+    <div class="sec-main">
+        <div class="sec-num reveal d1">01</div>
+        <h2 class="reveal d2">El problema</h2>
+        <p class="reveal d3">Creencias que orientan cómo se explica en el aula, y que se reproducen sin que quienes las portan lo noten.</p>
+    </div>
+    <div class="sec-grid" data-tiles="06,02,03,04,05,01,07,08,09,10,11,12"></div>
+</section>
+
+<!-- =========================================================
+     04 · DOS CREENCIAS
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t06.png" alt="">Creencias epistémicas docentes</div>
+        <h2 class="title reveal d2">Dos atajos que omiten el mecanismo</h2>
+    </div>
+    <div class="body" style="top:270px; bottom:150px">
+        <div class="duo">
+            <div class="belief reveal d3">
+                <div class="bar" style="background:var(--red)"></div>
+                <h3 style="color:var(--red)">Teleológica</h3>
+                <p class="def">Explica un proceso por el <b>propósito</b> o el estado final que alcanzaría.</p>
+                <ul class="exs"><li><span class="exd" style="color:var(--red)">Química</span><span class="exq">“La reacción avanza para alcanzar el equilibrio”</span></li><li><span class="exd" style="color:var(--red)">Biología</span><span class="exq">“La jirafa alargó el cuello para llegar a las hojas altas”</span></li><li><span class="exd" style="color:var(--red)">Epigenética</span><span class="exq">“La célula metila el ADN para protegerse del estrés”</span></li><li><span class="exd" style="color:var(--red)">Ecología</span><span class="exq">“Los depredadores existen para controlar a sus presas”</span></li></ul>
+                <p class="q">“El átomo quiere completar su octeto”<small>Talanquer, 2007 · Kampourakis, 2007</small></p>
+            </div>
+            <div class="belief reveal d4">
+                <div class="bar" style="background:var(--blue)"></div>
+                <h3 style="color:var(--blue)">Determinista</h3>
+                <p class="def">Reduce un fenómeno complejo a una <b>causa única</b> que produce directamente el efecto.</p>
+                <ul class="exs"><li><span class="exd" style="color:var(--blue)">Química</span><span class="exq">“La electronegatividad decide si una molécula es polar”</span></li><li><span class="exd" style="color:var(--blue)">Biología</span><span class="exq">“Si heredas la mutación, tendrás la enfermedad”</span></li><li><span class="exd" style="color:var(--blue)">Epigenética</span><span class="exq">“La dieta de la madre programa la salud del hijo”</span></li><li><span class="exd" style="color:var(--blue)">Genética</span><span class="exq">“Existe un gen de la inteligencia”</span></li></ul>
+                <p class="q">“El gen determina la enfermedad”<small>Talanquer, 2006 · Chi et al., 2012</small></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     05 · CONTEXTO
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t01.png" alt="">Relevancia</div>
+        <h2 class="title reveal d2">Un currículo que pide pensar con evidencia</h2>
+    </div>
+    <div class="body" style="top:300px; display:grid; grid-template-columns: 1.15fr 1fr; gap:70px;">
+        <div>
+            <p class="reveal d3" style="font:600 24px var(--font-display); letter-spacing:.14em; text-transform:uppercase; color:var(--blue)">Ciencias para la Ciudadanía · 3° y 4° Medio</p>
+            <p class="serif reveal d3" style="font-size:42px; line-height:1.3; font-style:italic; color:var(--navy); margin-top:20px">“pensar de manera crítica, participar y tomar decisiones de manera informada basándose en el uso de evidencia”</p>
+            <p class="cite reveal d4" style="margin-top:14px">Mineduc, 2020, p. 21</p>
+            <ul class="list reveal d5" style="margin-top:30px">
+                <li>Problemas de salud y ambiente <b>multicausales</b>: el contexto donde emergen las explicaciones por propósito y por causa única.</li>
+                <li>Pero en las aulas predominan estrategias <b>expositivas</b>, con poco espacio para argumentar.</li>
+            </ul>
+        </div>
+        <div class="card reveal d4" style="display:flex; flex-direction:column; justify-content:center; padding:56px 60px;">
+            <div class="bar" style="background:var(--red)"></div>
+            <div class="bignum">&lt;10%</div>
+            <p style="font-size:30px; margin-top:24px">de la producción empírica en didáctica de la biología (2010–2023) estudia las <b>creencias del profesorado</b>.</p>
+            <p class="cite" style="margin-top:18px">Cofré et al., 2025</p>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     06 · CONCEPCIÓN VS CREENCIA
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t04.png" alt="">Distinción conceptual</div>
+        <h2 class="title reveal d2">No es un error conceptual: es lo que vuelve aceptable la explicación</h2>
+    </div>
+    <div class="body" style="top:340px; bottom:250px; display:grid; grid-template-columns: 1fr 120px 1fr; align-items:stretch;">
+        <div class="card reveal d3">
+            <div class="bar" style="background:var(--navy)"></div>
+            <span class="tag" style="background:var(--navy)">Plano implícito</span>
+            <h3 style="margin-top:22px">Creencia</h3>
+            <p>El <b>criterio epistémico</b> que hace sentir que nombrar un propósito o una causa basta para explicar.</p>
+            <p class="cite">Chinn et al., 2011 · Kampourakis, 2020</p>
+        </div>
+        <div class="reveal d4" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px"><span class="arr" style="font-size:64px; color:var(--red)">⟶</span><span style="font:600 17px var(--font-display); letter-spacing:.14em; text-transform:uppercase; color:var(--red)">sostiene</span></div>
+        <div class="card reveal d5">
+            <div class="bar" style="background:var(--sky)"></div>
+            <span class="tag" style="background:var(--sky)">Plano observable</span>
+            <h3 style="margin-top:22px">Patrón explicativo</h3>
+            <p>Lo que el docente en formación <b>dice</b> al explicar: apela a un propósito o a una causa única.</p>
+            <p class="cite">Talanquer, 2007 · Gresch, 2020</p>
+        </div>
+    </div>
+    <p class="serif reveal d6" style="position:absolute; left:var(--pad-x); right:var(--pad-x); bottom:150px; font-size:32px; font-style:italic; color:var(--navy)">Un docente en formación puede dominar la metilación del ADN y aun así aceptar que “la célula metila un gen <em>para adaptarse</em>”.</p>
+</section>
+
+<!-- =========================================================
+     07 · KELEMEN (STATEMENT)
+     ========================================================= -->
+<section class="slide">
+    <div class="statement">
+        <div class="kicker reveal d1"><img src="assets/t10.png" alt="">Persistencia</div>
+        <blockquote class="reveal d2" style="margin-top:34px">Químicos, físicos y geocientíficos con doctorado aceptan explicaciones teleológicas cuando deben responder con rapidez.</blockquote>
+        <p class="cite reveal d3">Kelemen, Rottman &amp; Seston, 2013</p>
+        <div class="then reveal d5"><span class="arrow">→</span><span>Sumar contenido no basta: el docente necesita <b style="color:var(--red)">notar</b> la creencia en su propia práctica.</span></div>
+    </div>
+</section>
+
+<!-- =========================================================
+     08 · BRECHA REFLEXIVA
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t11.png" alt="">La brecha reflexiva</div>
+        <h2 class="title reveal d2">Dos dimensiones, dos intervenciones</h2>
+    </div>
+    <div class="body" style="top:300px; display:grid; grid-template-columns:1fr 1fr; gap:48px;">
+        <div class="reveal d3" style="display:flex; flex-direction:column; gap:22px">
+            <div class="card" style="flex:1">
+                <div class="bar" style="background:var(--purple)"></div>
+                <span class="tag" style="background:var(--purple)">Epistémica</span>
+                <p style="font-size:29px; margin-top:22px">Distancia entre lo que se <b>declara</b> sobre las explicaciones científicas y las creencias que <b>organizan</b> implícitamente el razonamiento.</p>
+                <p style="font-size:23px; color:var(--muted); margin-top:20px; padding-top:18px; border-top:2px dashed rgba(36,88,141,.2)">El docente en formación puede declarar un conocimiento abierto y provisional, mientras las creencias teleológicas y deterministas estructuran su práctica implícita. Además, tiende a sostener creencias menos constructivistas que sus colegas en servicio.</p>
+                <p class="cite" style="margin-top:10px">Pajares, 1992 · Velasco, 2020 · Meschede et al., 2017</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:24px; padding:22px 30px; background:var(--purple); color:#fff">
+                <img src="assets/t02.png" alt="" style="width:64px;height:64px">
+                <span style="font:600 30px var(--font-display)">Epigenética: un contenido que vuelve insostenible el atajo</span>
+            </div>
+        </div>
+        <div class="reveal d4" style="display:flex; flex-direction:column; gap:22px">
+            <div class="card" style="flex:1">
+                <div class="bar" style="background:var(--teal)"></div>
+                <span class="tag" style="background:var(--teal)">Práctica</span>
+                <p style="font-size:29px; margin-top:22px">Distancia entre lo que el docente <b>cree que hace</b> en el aula y las interacciones que <b>efectivamente produce</b>.</p>
+                <p style="font-size:23px; color:var(--muted); margin-top:20px; padding-top:18px; border-top:2px dashed rgba(36,88,141,.2)">Cada decisión en una interacción es una ventana a su epistemología: si acepta una explicación por propósito, si se conforma con una causa única o si lleva a sus estudiantes al nivel submicroscópico. Hacerlo visible requiere una situación concreta que genere disonancia.</p>
+                <p class="cite" style="margin-top:10px">Schön, 1992 · Vanegas-Ortega &amp; Fuentealba-Jara, 2019</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:24px; padding:22px 30px; background:var(--teal); color:#fff">
+                <img src="assets/t08.png" alt="" style="width:64px;height:64px">
+                <span style="font:600 30px var(--font-display)">Noticing: un dispositivo de conciencia sobre la práctica</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     09 · SECCIÓN 02
+     ========================================================= -->
+<section class="slide" data-toc="Marco teórico" data-toc-n="02" data-chrome="section">
+    <div class="sec-main">
+        <div class="sec-num reveal d1" style="color:var(--red)">02</div>
+        <h2 class="reveal d2">Marco teórico</h2>
+        <p class="reveal d3">Epigenética como nodo integrador, noticing como lente y reflexión como trayectoria.</p>
+    </div>
+    <div class="sec-grid" data-tiles="08,11,05,12,01,07,02,10,03,09,04,06"></div>
+</section>
+
+<!-- =========================================================
+     10 · EPIGENÉTICA Y JOHNSTONE
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t05.png" alt="">La epigenética como nodo integrador</div>
+        <h2 class="title reveal d2">No puede explicarse sin recorrer los tres niveles</h2>
+    </div>
+    <div class="body" style="top:290px; display:grid; grid-template-columns: 720px 1fr; gap:70px; align-items:center;">
+        <svg class="reveal d3" viewBox="0 0 760 600" width="720" height="568" aria-label="Tríada representacional de Johnstone">
+            <polygon points="330,80 110,440 640,440" fill="none" stroke="#24588d" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+            <circle cx="330" cy="80" r="58" fill="#36a9e1"/>
+            <circle cx="110" cy="440" r="76" fill="#e73a34"/>
+            <circle cx="640" cy="440" r="60" fill="#f4ce46"/>
+            <text x="330" y="88" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="22" fill="#fff">MACRO</text>
+            <text x="110" y="448" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="21" fill="#fff">SUBMICRO</text>
+            <text x="640" y="447" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="19" fill="#17375a">SIMBÓLICO</text>
+            <text x="408" y="70" font-family="Poppins" font-size="23" fill="#17375a">Fenotipo,</text>
+            <text x="408" y="100" font-family="Poppins" font-size="23" fill="#17375a">fenómeno observable</text>
+            <text x="20" y="560" font-family="Poppins" font-size="23" fill="#17375a">Metilación del ADN · histonas · cromatina</text>
+            <text x="672" y="316" text-anchor="middle" font-family="Poppins" font-size="23" fill="#17375a">Representaciones</text>
+            <text x="672" y="344" text-anchor="middle" font-family="Poppins" font-size="23" fill="#17375a">formales</text>
+            <text x="360" y="330" text-anchor="middle" font-family="Source Serif 4" font-style="italic" font-size="24" fill="#5b7189">Johnstone, 1991</text>
+        </svg>
+        <div>
+            <p class="reveal d4" style="font:400 31px/1.42 var(--font-display)">Si se omite el nivel <b style="color:var(--red)">submicro</b>, un propósito <span class="serif" style="font-style:italic">(“para adaptarse”)</span> o una causa única <span class="serif" style="font-style:italic">(“el gen lo determina”)</span> ocupan el lugar del mecanismo.</p>
+            <p class="cite reveal d4" style="margin-top:10px">Krist et al., 2019 · Talanquer, 2007 · Chi et al., 2012</p>
+            <div class="card reveal d5" style="margin-top:40px; padding:32px 38px">
+                <div class="bar" style="background:var(--yellow)"></div>
+                <span class="tag" style="background:var(--navy)">Antecedente propio</span>
+                <p style="font-size:24px">Secuencia <b>“Epigenética en la cocina”</b> con 64 estudiantes de EMTP: de <span class="serif" style="font-style:italic">“causa la enfermedad”</span> a <span class="serif" style="font-style:italic">“puede alterar la expresión génica según la exposición”</span>.</p>
+                <p class="cite" style="margin-top:10px">Solís-Pinilla et al., en prensa</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     11 · NOTICING
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t08.png" alt="">Teacher noticing</div>
+        <h2 class="title reveal d2">Romper el piloto automático</h2>
+    </div>
+    <div class="body" style="top:290px">
+        <p class="serif reveal d3" style="font-size:38px; line-height:1.35; color:var(--navy); max-width:1500px">Advertir, de manera <b>deliberada y entrenada</b>, aspectos de la propia práctica que de otro modo pasarían desapercibidos. <span class="cite" style="font-family:var(--font-display); font-size:22px">Mason, 2002</span></p>
+        <div class="reveal d4" style="display:grid; grid-template-columns:1fr 70px 1fr 70px 1fr; align-items:stretch; margin-top:56px">
+            <div class="card" style="text-align:center; padding:40px 30px"><div class="bar" style="background:var(--sky)"></div><h3 style="font-size:40px">Atender</h3><p style="font-size:23px; color:var(--muted)">qué decide observar</p></div>
+            <div class="arr" style="display:grid; place-items:center">→</div>
+            <div class="card" style="text-align:center; padding:40px 30px"><div class="bar" style="background:var(--blue)"></div><h3 style="font-size:40px">Interpretar</h3><p style="font-size:23px; color:var(--muted)">qué significa lo observado</p></div>
+            <div class="arr" style="display:grid; place-items:center">→</div>
+            <div class="card" style="text-align:center; padding:40px 30px"><div class="bar" style="background:var(--navy)"></div><h3 style="font-size:40px">Decidir</h3><p style="font-size:23px; color:var(--muted)">cómo responder en el aula</p></div>
+        </div>
+        <p class="cite reveal d4" style="margin-top:12px; text-align:right">Jacobs, Lamb &amp; Philipp, 2010 · van Es &amp; Sherin, 2002</p>
+        <div class="reveal d5" style="display:flex; align-items:center; gap:30px; margin-top:34px; padding:28px 36px; background:var(--navy); color:#fff">
+            <img src="assets/t03.png" alt="" style="width:72px; height:72px; flex:none">
+            <p style="font:400 28px/1.4 var(--font-display)">No notar la teleología en un estudiante y no notarla en la propia explicación son <b style="color:var(--yellow)">el mismo vacío epistémico visto desde dos lentes</b>.</p>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     12 · ALACT + VAN ES
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t07.png" alt="">Trayectoria y profundidad</div>
+        <h2 class="title reveal d2">Ciclo ALACT y niveles de noticing</h2>
+    </div>
+    <div class="body" style="top:290px">
+        <div class="alact">
+            <div class="st reveal d2"><div class="n" style="color:var(--sky)">A</div><b style="color:var(--sky)">Acción</b><span>Implementa la secuencia en el aula</span></div>
+            <div class="st reveal d3"><div class="n" style="color:var(--blue)">L</div><b style="color:var(--blue)">Retorno</b><span>Vuelve sobre la acción</span></div>
+            <div class="st reveal d4"><div class="n" style="color:var(--red)">A</div><b style="color:var(--red)">Conciencia</b><span>Toma conciencia de aspectos esenciales</span></div>
+            <div class="st reveal d5"><div class="n" style="color:var(--purple)">C</div><b style="color:var(--purple)">Creación</b><span>Crea métodos alternativos de acción</span></div>
+            <div class="st reveal d6"><div class="n" style="color:var(--teal)">T</div><b style="color:var(--teal)">Prueba</b><span>Ensaya la alternativa y reinicia el ciclo</span></div>
+        </div>
+        <p class="cite reveal d6" style="margin-top:12px">Korthagen, 2001 · eje temporal de la trayectoria reflexiva</p>
+        <p class="reveal d7" style="font:600 22px var(--font-display); letter-spacing:.16em; text-transform:uppercase; color:var(--blue); margin-top:40px">Rúbrica de van Es (2011) · qué se nota y cómo se nota</p>
+        <div class="levels reveal d7" style="margin-top:14px">
+            <div style="background:var(--pale); color:var(--navy)">Baseline<small>Impresiones generales</small></div>
+            <div style="background:var(--sky)">Mixed<small>Algo de foco, poca evidencia</small></div>
+            <div style="background:var(--blue)">Focused<small>Interpreta con evidencia</small></div>
+            <div style="background:var(--navy)">Extended<small>Conecta con principios</small></div>
+        </div>
+        <p class="reveal d8" style="font:400 24px/1.4 var(--font-display); margin-top:20px">+ un tercer eje propio, <b style="color:var(--red)">foco del noticing</b>: estudiante / práctica propia / ambos <span class="cite">(fundado en Mason, 2002)</span></p>
+    </div>
+</section>
+
+<!-- =========================================================
+     13 · CONDICIONES DEL TRÁNSITO
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t12.png" alt="">El dispositivo formativo</div>
+        <h2 class="title reveal d2">Activar, refutar y procesar la creencia</h2>
+    </div>
+    <div class="body" style="top:300px">
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:30px">
+            <div class="card reveal d3"><div class="bar" style="background:var(--sky)"></div>
+                <span class="tag" style="background:var(--sky)">Activación</span>
+                <h3 style="margin-top:20px">Audiograbación devuelta</h3>
+                <p>Le devuelve al docente en formación su propio enunciado: la creencia en uso.</p></div>
+            <div class="card reveal d4"><div class="bar" style="background:var(--red)"></div>
+                <span class="tag" style="background:var(--red)">Refutación</span>
+                <h3 style="margin-top:20px">Epigenética</h3>
+                <p>Vuelve inviable una explicación sin mecanismo.</p></div>
+            <div class="card reveal d5"><div class="bar" style="background:var(--purple)"></div>
+                <span class="tag" style="background:var(--purple)">Procesamiento</span>
+                <h3 style="margin-top:20px">ALACT + discusión</h3>
+                <p>Pares de la otra disciplina contrastan el episodio con una pauta de suficiencia mecanística.</p></div>
+        </div>
+        <p class="cite reveal d5" style="margin-top:14px">Condiciones derivadas de Gill, Ashton &amp; Algina, 2004 · Russ et al., 2016</p>
+        <div class="reveal d6" style="display:grid; grid-template-columns:1fr 1fr; gap:0; margin-top:38px">
+            <div style="padding:26px 34px; background:rgba(255,255,255,.55); border-left:10px solid var(--pale)">
+                <b style="font:600 26px var(--font-display); color:var(--muted)">Teoría declarada</b>
+                <p style="font:400 23px/1.4 var(--font-display); margin-top:6px">Lo que dice creer sobre la ciencia</p></div>
+            <div style="padding:26px 34px; background:var(--white); border-left:10px solid var(--navy)">
+                <b style="font:600 26px var(--font-display); color:var(--navy)">Teoría en uso · foco del estudio</b>
+                <p style="font:400 23px/1.4 var(--font-display); margin-top:6px">Lo que organiza su actuación cuando explica en tiempo real <span class="cite">(Argyris &amp; Schön, 1974)</span></p></div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     14 · CRITERIOS DE TRÁNSITO
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t09.png" alt="">Tránsito reflexivo</div>
+        <h2 class="title reveal d2">¿Cuándo decimos que hubo tránsito?</h2>
+    </div>
+    <div class="body" style="top:270px">
+        <!-- Dos criterios de fuentes independientes -->
+        <div class="reveal d3" style="display:grid; grid-template-columns:1fr 1fr; gap:30px">
+            <div style="background:var(--white); border-left:10px solid var(--blue); padding:20px 28px">
+                <b style="font:600 20px var(--font-display); letter-spacing:.12em; text-transform:uppercase; color:var(--blue)">① En el aula · audiograbaciones</b>
+                <p style="font:400 23px/1.4 var(--font-display); margin-top:6px">En episodios comparables, pasa de explicar por propósito o causa única a <b>explicar el mecanismo</b>, vinculando el nivel submicroscópico con el fenómeno.</p></div>
+            <div style="background:var(--white); border-left:10px solid var(--teal); padding:20px 28px">
+                <b style="font:600 20px var(--font-display); letter-spacing:.12em; text-transform:uppercase; color:var(--teal)">② En la reflexión · bitácoras y discusión</b>
+                <p style="font:400 23px/1.4 var(--font-display); margin-top:6px"><b>Identifica la creencia</b> en su propia práctica, con evidencia del episodio (≥ Focused de van Es · fase 3 ALACT).</p></div>
+        </div>
+        <!-- Casos ilustrativos -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:30px; margin-top:26px">
+            <div class="reveal d5" style="border:4px solid var(--navy); background:rgba(255,255,255,.55)">
+                <div style="background:var(--navy); color:#fff; padding:12px 24px; display:flex; justify-content:space-between; align-items:center">
+                    <b style="font:600 24px var(--font-display)">Caso A · hay tránsito</b><span style="font:600 20px var(--font-display); color:var(--yellow)">① + ②</span></div>
+                <div style="padding:16px 24px 18px">
+                    <p style="font:600 17px var(--font-display); letter-spacing:.12em; color:var(--muted)">AULA · SESIÓN 2 → SESIÓN 8</p>
+                    <p class="serif" style="font-size:23px; line-height:1.35; font-style:italic; margin-top:4px">“La célula metila el gen <em>para protegerse</em>” → “al unirse grupos metilo al promotor, la cromatina se compacta y la maquinaria de transcripción no accede al gen”</p>
+                    <p style="font:600 17px var(--font-display); letter-spacing:.12em; color:var(--muted); margin-top:12px">BITÁCORA</p>
+                    <p class="serif" style="font-size:23px; line-height:1.35; font-style:italic; margin-top:4px">“Me escuché decir ‘para protegerse’ y di la explicación por cerrada sin el mecanismo”</p>
+                </div>
+            </div>
+            <div class="reveal d6" style="border:4px solid rgba(36,88,141,.3); background:rgba(255,255,255,.55)">
+                <div style="background:var(--white); padding:12px 24px; display:flex; justify-content:space-between; align-items:center">
+                    <b style="font:600 24px var(--font-display); color:var(--navy)">Caso B · no hay tránsito</b><span style="font:600 20px var(--font-display); color:var(--blue)">solo ①</span></div>
+                <div style="padding:16px 24px 18px">
+                    <p style="font:600 17px var(--font-display); letter-spacing:.12em; color:var(--muted)">AULA · SESIÓN 8</p>
+                    <p class="serif" style="font-size:23px; line-height:1.35; font-style:italic; margin-top:4px">Repite la explicación mecanística de la guía de la secuencia, sin usar “para”.</p>
+                    <p style="font:600 17px var(--font-display); letter-spacing:.12em; color:var(--muted); margin-top:12px">BITÁCORA</p>
+                    <p class="serif" style="font-size:23px; line-height:1.35; font-style:italic; margin-top:4px">“Expliqué bien la metilación, pero los estudiantes no entendían”</p>
+                    <p style="font:500 21px/1.3 var(--font-display); color:var(--red); margin-top:10px">Ajuste de lenguaje sin toma de conciencia</p>
+                </div>
+            </div>
+        </div>
+        <p class="cite reveal d6" style="margin-top:10px">Casos ilustrativos. Si solo se cumple ②, se registra una conciencia que aún no alcanza la práctica.</p>
+    </div>
+</section>
+
+<!-- =========================================================
+     15 · SECCIÓN 03
+     ========================================================= -->
+<section class="slide" data-toc="Pregunta y objetivos" data-toc-n="03" data-chrome="section">
+    <div class="sec-main">
+        <div class="sec-num reveal d1" style="color:var(--purple)">03</div>
+        <h2 class="reveal d2">Pregunta y objetivos</h2>
+        <p class="reveal d3">Qué condiciones formativas abren el tránsito y cómo convertirlas en principios de diseño.</p>
+    </div>
+    <div class="sec-grid" data-tiles="05,09,12,02,06,04,11,01,08,07,10,03"></div>
+</section>
+
+<!-- =========================================================
+     16 · PREGUNTA DE INVESTIGACIÓN
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr" style="right:300px">
+        <div class="kicker reveal d1"><img src="assets/t01.png" alt="">Pregunta de investigación</div>
+    </div>
+    <div class="question">
+        <span class="open reveal d1">“</span>
+        <p class="reveal d2">¿Bajo qué <strong>condiciones formativas</strong> se promueve, mediante el <strong>noticing</strong>, un <strong>tránsito reflexivo</strong> en las creencias epistémicas teleológicas y deterministas de docentes de química y biología en formación al diseñar e implementar secuencias de epigenética en Ciencias para la Ciudadanía?</p>
+    </div>
+</section>
+
+<!-- =========================================================
+     17 · OBJETIVOS
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t05.png" alt="">Objetivos</div>
+    </div>
+    <div class="body" style="top:150px; bottom:130px">
+        <!-- Objetivo general (texto completo) -->
+        <div class="reveal d2" style="background:var(--navy); color:#fff; padding:26px 36px; display:flex; gap:30px; align-items:flex-start">
+            <span class="tag" style="background:var(--yellow); color:var(--navy); flex:none; margin-top:6px">Objetivo general</span>
+            <p class="serif" style="font-size:31px; line-height:1.38">Comprender las condiciones formativas que, a través del noticing, promueven un tránsito reflexivo en las creencias epistémicas teleológicas y deterministas de docentes de química y biología en formación al diseñar e implementar secuencias de epigenética en Ciencias para la Ciudadanía.</p>
+        </div>
+        <!-- Objetivos específicos (texto completo) -->
+        <div class="oes2" style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:28px">
+            <div class="card reveal d3" style="padding:22px 30px 20px"><div class="bar" style="background:var(--sky)"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center"><span class="tag" style="background:var(--sky)">OE1</span><span class="role" style="font:600 18px var(--font-display); letter-spacing:.1em; text-transform:uppercase; color:var(--muted)">Línea base</span></div>
+                <p style="font-size:25px; line-height:1.42; margin-top:12px">Caracterizar las creencias teleológicas y deterministas de docentes de ciencias en formación y analizar su relación con las explicaciones que construyen en las interacciones educativas al enseñar la epigenética como problemática sociocientífica.</p></div>
+            <div class="card reveal d4" style="padding:22px 30px 20px"><div class="bar" style="background:var(--blue)"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center"><span class="tag" style="background:var(--blue)">OE2</span><span class="role" style="font:600 18px var(--font-display); letter-spacing:.1em; text-transform:uppercase; color:var(--muted)">Documenta el fenómeno</span></div>
+                <p style="font-size:25px; line-height:1.42; margin-top:12px">Analizar la trayectoria reflexiva de docentes de ciencias en formación a través del noticing, desde la identificación de sus creencias teleológicas y deterministas hasta la reformulación de sus prácticas de enseñanza.</p></div>
+            <div class="card reveal d5" style="padding:22px 30px 20px"><div class="bar" style="background:var(--red)"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center"><span class="tag" style="background:var(--red)">OE3</span><span class="role" style="font:600 18px var(--font-display); letter-spacing:.1em; text-transform:uppercase; color:var(--muted)">Responde la pregunta</span></div>
+                <p style="font-size:25px; line-height:1.42; margin-top:12px">Identificar los componentes del espacio formativo IBD que contribuyen al tránsito reflexivo de docentes de ciencias en formación en el contexto de la enseñanza de la epigenética en CpC.</p></div>
+            <div class="card reveal d6" style="padding:22px 30px 20px"><div class="bar" style="background:var(--yellow)"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center"><span class="tag" style="background:var(--navy)">OE4</span><span class="role" style="font:600 18px var(--font-display); letter-spacing:.1em; text-transform:uppercase; color:var(--muted)">Producto transferible</span></div>
+                <p style="font-size:25px; line-height:1.42; margin-top:12px">Proponer principios de diseño para espacios formativos basados en el noticing que promuevan el tránsito reflexivo en las creencias teleológicas y deterministas del profesorado de ciencias en formación.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     18 · SECCIÓN 04
+     ========================================================= -->
+<section class="slide" data-toc="Metodología: IBD y taller" data-toc-n="04" data-chrome="section">
+    <div class="sec-main">
+        <div class="sec-num reveal d1" style="color:var(--teal)">04</div>
+        <h2 class="reveal d2">Metodología</h2>
+        <p class="reveal d3">Investigación Basada en Diseño desde un paradigma interpretativo-hermenéutico.</p>
+    </div>
+    <div class="sec-grid" data-tiles="02,07,10,11,03,08,12,06,05,04,01,09"></div>
+</section>
+
+<!-- =========================================================
+     19 · ENFOQUE Y PARTICIPANTES
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t02.png" alt="">Enfoque y participantes</div>
+        <h2 class="title reveal d2">Investigar y diseñar a la vez</h2>
+    </div>
+    <div class="body" style="top:290px">
+        <div class="stats">
+            <div class="stat reveal d2"><b style="color:var(--sky)">2</b><span>cohortes, una por iteración, sin contacto entre ellas</span></div>
+            <div class="stat reveal d3"><b style="color:var(--blue)">12–24</b><span>docentes en práctica final de Pedagogía en Química y en Biología</span></div>
+            <div class="stat reveal d4"><b style="color:var(--red)">4</b><span>mesociclos de taller, con 3 microciclos cada uno</span></div>
+            <div class="stat reveal d5"><b style="color:var(--purple)">2–3</b><span>casos en profundidad por cohorte (variación máxima)</span></div>
+        </div>
+        <div class="reveal d6" style="display:grid; grid-template-columns:1fr 1fr; gap:48px; margin-top:44px">
+            <ul class="list">
+                <li><b>Paradigma interpretativo</b> de tradición hermenéutico-dialéctica: perspectivas EMIC y ETIC.</li>
+                <li><b>IBD</b> (McKenney &amp; Reeves, 2019): ciclos iterativos que producen conocimiento y artefactos validados.</li>
+            </ul>
+            <ul class="list red">
+                <li>Investigador como diseñador, formador y analista: posición <b>insider</b> (Mercer, 2007).</li>
+                <li>Asimetría de poder gestionada con separación de roles y <b>self-study</b>.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     20 · EL TALLER
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t11.png" alt="">El taller · Diseño de Secuencias en CpC</div>
+        <h2 class="title reveal d2">Cuatro mesociclos, dos iteraciones</h2>
+    </div>
+    <div class="body" style="top:270px; bottom:140px; display:flex; flex-direction:column">
+        <!-- Leyenda de microciclos: qué produce cada uno -->
+        <div class="reveal d2" style="display:grid; grid-template-columns:200px repeat(3,1fr); gap:16px; align-items:center">
+            <b style="font:700 18px var(--font-display); letter-spacing:.14em; text-transform:uppercase; color:var(--blue)">Cada mesociclo</b>
+            <div style="display:flex; align-items:center; gap:14px"><span style="background:var(--blue); color:#fff; font:600 19px var(--font-display); padding:6px 14px">Diseño · 1 sem</span><span style="font:400 21px/1.25 var(--font-display)">secuencia planificada</span></div>
+            <div style="display:flex; align-items:center; gap:14px"><span style="background:var(--teal); color:#fff; font:600 19px var(--font-display); padding:6px 14px">Aula · 2 sem</span><span style="font:400 21px/1.25 var(--font-display)">audiograbación de la clase</span></div>
+            <div style="display:flex; align-items:center; gap:14px"><span style="background:var(--coral); color:#fff; font:600 19px var(--font-display); padding:6px 14px">Reflexión · 1 sem</span><span style="font:400 21px/1.25 var(--font-display)">bitácora EEE y discusión</span></div>
+        </div>
+        <!-- Pre · 4 mesociclos · Post -->
+        <div class="meso-row" style="margin-top:22px; flex:1; min-height:0">
+            <div class="prepost reveal d2"><b>PRE</b><span>Instrumento de viñetas: perfil inicial</span></div>
+            <div class="meso reveal d3"><div class="h" style="background:var(--navy)"><small>MESOCICLO 1</small><b>Exploración</b></div>
+                <p style="font-size:24px">Exploran un problema de epigenética en Ciencias para la Ciudadanía.</p>
+                <div class="micro"><span style="background:var(--blue)">Diseño</span><span style="background:var(--teal)">Aula</span><span style="background:var(--coral)">Reflexión</span></div></div>
+            <div class="meso reveal d4"><div class="h" style="background:var(--blue)"><small>MESOCICLO 2</small><b>Modelamiento</b></div>
+                <p style="font-size:24px">Nuevas perspectivas: niveles de representación y noticing.</p>
+                <div class="micro"><span style="background:var(--blue)">Diseño</span><span style="background:var(--teal)">Aula</span><span style="background:var(--coral)">Reflexión</span></div></div>
+            <div class="meso reveal d5"><div class="h" style="background:var(--cerulean)"><small>MESOCICLO 3</small><b>Evaluación</b></div>
+                <p style="font-size:24px">Construyen explicaciones alternativas a las creencias identificadas.</p>
+                <div class="micro"><span style="background:var(--blue)">Diseño</span><span style="background:var(--teal)">Aula</span><span style="background:var(--coral)">Reflexión</span></div></div>
+            <div class="meso reveal d6"><div class="h" style="background:var(--purple)"><small>MESOCICLO 4</small><b>Transferencia</b></div>
+                <p style="font-size:24px">Llevan lo aprendido a un contenido que el taller no trabajó.</p>
+                <div class="micro"><span style="background:var(--blue)">Diseño</span><span style="background:var(--teal)">Aula</span><span style="background:var(--coral)">Reflexión</span></div></div>
+            <div class="prepost reveal d7"><b>POST</b><span>Viñetas: contraste con el perfil inicial</span></div>
+        </div>
+        <p class="cite reveal d7" style="margin-top:10px">Mesociclos según Marzabal et al. (2024) · microciclos según McKenney &amp; Reeves (2019)</p>
+        <div class="iter reveal d8" style="margin-top:22px">
+            <div class="box"><b>Iteración 1 · Cohorte A</b><span>1.er semestre de trabajo empírico</span></div>
+            <div class="arr">→</div>
+            <div class="box alt"><b>Principios v1</b><span>Informan el rediseño</span></div>
+            <div class="arr">→</div>
+            <div class="box"><b>Iteración 2 · Cohorte B</b><span>2.º semestre, convocatoria independiente</span></div>
+            <div class="arr">→</div>
+            <div class="box alt"><b>Principios v2</b><span>Anclados y transferibles</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     21 · INSTRUMENTOS
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t03.png" alt="">Sistema de instrumentos</div>
+        <h2 class="title reveal d2">Cuatro instrumentos, tres dimensiones</h2>
+    </div>
+    <div class="body" style="top:270px; bottom:140px; display:flex; flex-direction:column">
+        <div class="inst" style="flex:1; min-height:0">
+            <div class="card reveal d2" style="display:flex; flex-direction:column"><div class="bar" style="background:var(--red)"></div>
+                <div><span class="tag" style="background:var(--red)">OE1</span></div>
+                <h3>Viñetas de creencias</h3>
+                <p style="font-size:23px">Explicaciones breves, algunas teleológicas o causal-lineales y otras mecanísticas. El participante evalúa su adecuación, identifica el problema y propone cómo respondería en clase.</p>
+                <p class="cite" style="margin-top:auto; padding-top:14px; border-top:2px dashed rgba(36,88,141,.2)"><b style="color:var(--red)">Creencias en uso</b> · pre y post · validadas por Delphi</p></div>
+            <div class="card reveal d3" style="display:flex; flex-direction:column"><div class="bar" style="background:var(--sky)"></div>
+                <div><span class="tag" style="background:var(--sky)">OE2</span></div>
+                <h3>Matriz ALACT</h3>
+                <p style="font-size:23px">Ubica a cada participante en las cinco fases del ciclo reflexivo y sigue su recorrido a lo largo de los cuatro mesociclos.</p>
+                <p class="cite" style="margin-top:auto; padding-top:14px; border-top:2px dashed rgba(36,88,141,.2)"><b style="color:var(--sky)">Trayectoria reflexiva</b> · Korthagen, 2001</p></div>
+            <div class="card reveal d4" style="display:flex; flex-direction:column"><div class="bar" style="background:var(--blue)"></div>
+                <div><span class="tag" style="background:var(--blue)">OE2 · OE3</span></div>
+                <h3>Rúbrica de van Es</h3>
+                <p style="font-size:23px">Qué se nota y cómo se nota, en cuatro niveles (Baseline → Extended), más un tercer eje: el foco en el estudiante, en la práctica propia o en ambos.</p>
+                <p class="cite" style="margin-top:auto; padding-top:14px; border-top:2px dashed rgba(36,88,141,.2)"><b style="color:var(--blue)">Profundidad del noticing</b> · van Es, 2011</p></div>
+            <div class="card reveal d5" style="display:flex; flex-direction:column"><div class="bar" style="background:var(--navy)"></div>
+                <div><span class="tag" style="background:var(--navy)">OE3 · OE4</span></div>
+                <h3>Mapa de trazabilidad</h3>
+                <p style="font-size:23px">Cruza, por participante y en el tiempo, la fase ALACT, el nivel de noticing y la creencia en juego. Su valor está en el desajuste entre ejes.</p>
+                <p class="cite" style="margin-top:auto; padding-top:14px; border-top:2px dashed rgba(36,88,141,.2)"><b style="color:var(--navy)">Integración</b> · 2–3 casos por cohorte</p></div>
+        </div>
+        <div class="sources reveal d6" style="margin-top:28px">
+            <b>Fuentes por episodio</b>
+            <div class="src"><strong>Bitácora reflexiva</strong><span>Formato EEE · ≥ 6 episodios por macrociclo</span></div>
+            <div class="src" style="border-color:var(--yellow)"><strong>Audiograbación de clases</strong><span>Lo que efectivamente ocurrió en el aula</span></div>
+            <div class="src" style="border-color:var(--purple)"><strong>Sesiones de discusión</strong><span>Grupales, con pares de la otra disciplina</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     22 · ANÁLISIS, RIGOR Y ÉTICA
+     ========================================================= -->
+<section class="slide" data-toc="Análisis, rigor y ética" data-toc-n="05">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t07.png" alt="">Análisis, rigor y ética</div>
+        <h2 class="title reveal d2">Triangular por episodio, cuidar el doble rol</h2>
+    </div>
+    <div class="body" style="top:262px; bottom:140px; display:grid; grid-template-columns:1fr 1fr; gap:44px">
+        <!-- Columna: análisis y rigor -->
+        <div class="reveal d3 rows" style="display:grid; grid-template-rows:auto repeat(4,1fr); gap:14px">
+            <div style="background:var(--blue); color:#fff; padding:12px 24px; font:600 22px var(--font-display); letter-spacing:.14em; text-transform:uppercase">Análisis y rigor</div>
+            <div class="rowc"><span class="num" style="color:var(--blue)">1</span><div><b>Codificación por ejes</b><p>En QualCoder: ALACT, van Es y creencia se codifican en pasadas independientes, separadas en el tiempo.</p></div></div>
+            <div class="rowc"><span class="num" style="color:var(--blue)">2</span><div><b>Confiabilidad</b><p>≥ 20 % del corpus con un segundo codificador externo; α de Krippendorff por eje.</p></div></div>
+            <div class="rowc"><span class="num" style="color:var(--blue)">3</span><div><b>Validación de viñetas</b><p>Delphi en 2 rondas con 6 expertos, V de Aiken y pilotaje en una institución afín.</p></div></div>
+            <div class="rowc"><span class="num" style="color:var(--blue)">4</span><div><b>Triangulación por episodio</b><p>Audiograbación, bitácora y discusión se contrastan; el mapa se construye caso a caso.</p></div></div>
+        </div>
+        <!-- Columna: resguardos éticos -->
+        <div class="reveal d4 rows" style="display:grid; grid-template-rows:auto repeat(4,1fr); gap:14px">
+            <div style="background:var(--red); color:#fff; padding:12px 24px; font:600 22px var(--font-display); letter-spacing:.14em; text-transform:uppercase">Resguardos éticos</div>
+            <div class="rowc"><span class="num" style="color:var(--red)">1</span><div><b>Comité Ético Científico PUCV</b><p>Ningún registro se realiza antes de su aprobación.</p></div></div>
+            <div class="rowc"><span class="num" style="color:var(--red)">2</span><div><b>Consentimiento y asentimiento</b><p>Docentes en formación, apoderados y estudiantes; transcripciones anonimizadas.</p></div></div>
+            <div class="rowc"><span class="num" style="color:var(--red)">3</span><div><b>Separación de roles</b><p>Participación voluntaria e independiente de toda evaluación; devolución de los análisis al cierre.</p></div></div>
+            <div class="rowc"><span class="num" style="color:var(--red)">4</span><div><b>Self-study y deseabilidad social</b><p>Un colega crítico revisa el registro; las brechas entre lo declarado y lo registrado se tratan como dato.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     23 · SECCIÓN 05/06 → CRONOGRAMA
+     ========================================================= -->
+<section class="slide" data-toc="Cronograma y producto" data-toc-n="06">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t10.png" alt="">Carta Gantt · marzo 2027 – julio 2029</div>
+        <h2 class="title reveal d2">Cronograma en cinco semestres</h2>
+    </div>
+    <div class="body gantt" style="top:270px">
+        <div class="g-head reveal d2">
+            <div></div>
+            <div class="cols">
+                <div><b>Sem 1</b><span>Mar–Jul 2027</span></div>
+                <div><b>Sem 2</b><span>Ago–Dic 2027</span></div>
+                <div><b>Sem 3</b><span>Mar–Jul 2028</span></div>
+                <div><b>Sem 4</b><span>Ago–Dic 2028</span></div>
+                <div><b>Sem 5</b><span>Mar–Jul 2029</span></div>
+            </div>
+        </div>
+        <!-- Cada barra: left/width en % de los 5 semestres (1 semestre = 20 %) -->
+        <div class="g-row reveal d3"><div class="lab"><i style="background:var(--purple)"></i>A · Preparación y validación</div>
+            <div class="track"><div class="sep"></div><div class="sep"></div><div class="sep"></div><div class="sep"></div><div></div>
+                <span class="dia" style="left:0.6%; background:var(--navy)"></span>
+                <span class="bar-g" style="left:2.5%; width:16.5%; background:var(--purple)">Delphi · ética · pilotaje</span>
+                <span class="dia" style="left:20%; background:var(--teal)"></span></div></div>
+        <div class="g-row reveal d4"><div class="lab"><i style="background:var(--teal)"></i>B · Iteración 1 · Cohorte A</div>
+            <div class="track"><div class="sep"></div><div class="sep"></div><div class="sep"></div><div class="sep"></div><div></div>
+                <span class="bar-g" style="left:21%; width:18%; background:var(--teal)">Mesociclos 1–4</span></div></div>
+        <div class="g-row reveal d5"><div class="lab"><i style="background:var(--blue)"></i>C · Iteración 2 · Cohorte B</div>
+            <div class="track"><div class="sep"></div><div class="sep"></div><div class="sep"></div><div class="sep"></div><div></div>
+                <span class="bar-g" style="left:41%; width:18%; background:var(--blue)">Mesociclos 1–4</span></div></div>
+        <div class="g-row reveal d6"><div class="lab"><i style="background:var(--sky)"></i>D · Análisis y principios</div>
+            <div class="track"><div class="sep"></div><div class="sep"></div><div class="sep"></div><div class="sep"></div><div></div>
+                <span class="bar-g" style="left:36%; width:44%; background:var(--sky)">Codificación · trazabilidad · principios v1 → v2</span></div></div>
+        <div class="g-row reveal d7"><div class="lab"><i style="background:#8a8f96"></i>Self-study (transversal)</div>
+            <div class="track"><div class="sep"></div><div class="sep"></div><div class="sep"></div><div class="sep"></div><div></div>
+                <span class="bar-g" style="left:4%; width:76%; background:#8a8f96">Registro de decisiones con colega crítico</span></div></div>
+        <div class="g-row reveal d8"><div class="lab"><i style="background:var(--red)"></i>E · Escritura y defensa</div>
+            <div class="track"><div class="sep"></div><div class="sep"></div><div class="sep"></div><div class="sep"></div><div></div>
+                <span class="bar-g" style="left:21%; width:20%; background:var(--red)">Artículo 1 · viñetas</span>
+                <span class="bar-g" style="left:60%; width:37%; background:var(--red)">Artículos 2–3 · redacción de tesis</span>
+                <span class="dia" style="left:99%; background:var(--navy)"></span></div></div>
+        <div class="g-legend reveal d8">
+            <span><i style="background:var(--navy)"></i>Hito 0 · defensa de candidatura &nbsp;/&nbsp; defensa doctoral</span>
+            <span><i style="background:var(--teal)"></i>Hito 1 · instrumentos validados</span>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     24 · PRODUCTO ESPERADO
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t12.png" alt="">Producto esperado</div>
+        <h2 class="title reveal d2">Principios de diseño anclados empíricamente y transferibles</h2>
+    </div>
+    <div class="body" style="top:330px">
+        <p class="serif reveal d3" style="font-size:38px; line-height:1.38; color:var(--navy); max-width:1550px; font-style:italic">Para que los formadores diseñen dispositivos reflexivos que tensionen la reproducción de explicaciones teleológicas y deterministas en las aulas de química y biología.</p>
+        <div class="reveal d4" style="display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:54px">
+            <div style="display:flex; gap:24px; align-items:center; background:var(--white); padding:28px 30px"><img src="assets/t01.png" alt="" style="width:80px;height:80px"><span style="font:500 26px/1.3 var(--font-display); color:var(--navy)">Instrumento de viñetas validado</span></div>
+            <div style="display:flex; gap:24px; align-items:center; background:var(--white); padding:28px 30px"><img src="assets/t08.png" alt="" style="width:80px;height:80px"><span style="font:500 26px/1.3 var(--font-display); color:var(--navy)">Rúbrica de noticing con foco en la práctica propia</span></div>
+            <div style="display:flex; gap:24px; align-items:center; background:var(--white); padding:28px 30px"><img src="assets/t07.png" alt="" style="width:80px;height:80px"><span style="font:500 26px/1.3 var(--font-display); color:var(--navy)">Mapa de trazabilidad multidimensional</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     25 · AGRADECIMIENTOS
+     ========================================================= -->
+<section class="slide" data-toc="Agradecimientos">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t10.png" alt="">Agradecimientos</div>
+        <h2 class="title reveal d2">Un proyecto que se sostiene en otros</h2>
+    </div>
+    <div class="body thx" style="top:300px">
+        <div class="thx-card reveal d3"><i style="background:var(--navy)"></i><img src="assets/t01.png" alt="">
+            <div><small>Financiamiento</small><h3>ANID · Beca de Doctorado Nacional</h3><p>Agencia Nacional de Investigación y Desarrollo de Chile, folio n.° 21263841.</p></div></div>
+        <div class="thx-card reveal d4"><i style="background:var(--teal)"></i><img src="assets/t08.png" alt="">
+            <div><small>Programa</small><h3>Doctorado en Didáctica de las Ciencias</h3><p>Pontificia Universidad Católica de Valparaíso: cuerpo académico y compañeras y compañeros de cohorte.</p></div></div>
+        <div class="thx-card reveal d5"><i style="background:var(--purple)"></i><img src="assets/t05.png" alt="">
+            <div><small>Dirección de tesis</small><h3>Dr. Cristian Merino Rubilar<br>Dra. Roxana Jara Campos</h3><p>Profesores guía, por su acompañamiento y su lectura atenta y exigente.</p></div></div>
+        <div class="thx-card reveal d6"><i style="background:var(--red)"></i><img src="assets/t07.png" alt="">
+            <div><small>Participantes</small><h3>Profesores en formación y centros de práctica</h3><p>Futuras y futuros profesores de química y biología, y las comunidades escolares que abren sus aulas.</p></div></div>
+    </div>
+</section>
+
+<!-- =========================================================
+     26 · CIERRE
+     ========================================================= -->
+<section class="slide" data-chrome="none" data-toc="Gracias y contacto">
+    <div class="close-grid" data-tiles="01,02,03,04,05,06,07,08"></div>
+    <div class="close-main">
+        <h2 class="reveal d2">Gracias</h2>
+        <p class="reveal d3">Noticing y práctica reflexiva en la enseñanza de la epigenética</p>
+        <p class="who reveal d4">Jaime Solís-Pinilla · Doctorado en Didáctica de las Ciencias</p>
+        <a class="mail reveal d5" href="mailto:jaime.solis@pucv.cl">jaime.solis@pucv.cl</a>
+    </div>
+    <img class="close-logo reveal d5" src="assets/logo-100.png" alt="Logo 100 años PUCV">
+</section>
+
+</main>
+</div>
+
+<script>
+/* ===========================================
+   CHROME AUTOMÁTICO
+   - Franja de grilla + logo 100 años en diapositivas de contenido
+   - Número de página
+   - Rellena grillas declaradas con data-tiles
+   =========================================== */
+(function buildChrome() {
+    const slides = [...document.querySelectorAll('.slide')];
+    const order = ['01','02','03','04','05','06','07','08','09','10','11','12'];
+    slides.forEach((s, i) => {
+        // Grillas por data-tiles (secciones y cierre)
+        s.querySelectorAll('[data-tiles]').forEach(g => {
+            g.dataset.tiles.split(',').forEach((t, k) => {
+                const img = document.createElement('img');
+                img.src = `assets/t${t.trim()}.png`; img.alt = ''; img.className = 'tile';
+                img.style.transitionDelay = (0.04 * k + 0.05).toFixed(2) + 's';
+                g.appendChild(img);
+            });
+        });
+        const chrome = s.dataset.chrome;
+        if (chrome === 'none') return;
+        if (chrome === 'section') {
+            const logo = document.createElement('img');
+            logo.src = 'assets/logo-100.png'; logo.alt = 'Logo 100 años PUCV'; logo.className = 'sec-logo';
+            s.appendChild(logo);
+            return;
+        }
+        // Pie estándar
+        const foot = document.createElement('div');
+        foot.className = 'foot';
+        const strip = document.createElement('div');
+        strip.className = 'strip';
+        for (let k = 0; k < 31; k++) {
+            const img = document.createElement('img');
+            img.src = `assets/t${order[(k + i) % 12]}.png`; img.alt = '';
+            strip.appendChild(img);
+        }
+        const logo = document.createElement('img');
+        logo.src = 'assets/logo-100.png'; logo.alt = 'Logo 100 años PUCV'; logo.className = 'logo';
+        foot.append(strip, logo);
+        s.appendChild(foot);
+        const pn = document.createElement('div');
+        pn.className = 'pagenum';
+        pn.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+        s.appendChild(pn);
+    });
+})();
+
+/* ===========================================
+   CONTROLADOR DE PRESENTACIÓN
+   Teclado (flechas, espacio, RePág/AvPág, Inicio/Fin), rueda, swipe
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = document.querySelectorAll('.slide');
+        this.stage = document.getElementById('deckStage');
+        this.progress = document.getElementById('progress');
+        this.current = 0;
+        this.wheelLock = false;
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupWheelNav();
+        this.setupTouchNav();
+        const fromHash = parseInt(location.hash.replace('#', ''), 10);
+        this.show(Number.isFinite(fromHash) ? fromHash - 1 : 0);
+    }
+    setupStageScale() {
+        const scale = () => {
+            const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * f) / 2;
+            const y = (window.innerHeight - 1080 * f) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+    }
+    isEditing(e) { return document.body.classList.contains('editing') && e.target.isContentEditable; }
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (this.isEditing(e)) return;
+            if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); this.show(this.current + 1); }
+            else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); this.show(this.current - 1); }
+            else if (e.key === 'Home') this.show(0);
+            else if (e.key === 'End') this.show(this.slides.length - 1);
+        });
+    }
+    setupWheelNav() {
+        window.addEventListener('wheel', (e) => {
+            if (this.wheelLock || Math.abs(e.deltaY) < 20) return;
+            this.wheelLock = true;
+            this.show(this.current + (e.deltaY > 0 ? 1 : -1));
+            setTimeout(() => (this.wheelLock = false), 800);
+        }, { passive: true });
+    }
+    setupTouchNav() {
+        let x0 = null;
+        window.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+        window.addEventListener('touchend', (e) => {
+            if (x0 === null) return;
+            const dx = e.changedTouches[0].clientX - x0;
+            if (Math.abs(dx) > 50) this.show(this.current + (dx < 0 ? 1 : -1));
+            x0 = null;
+        });
+    }
+    show(i) {
+        this.current = Math.max(0, Math.min(i, this.slides.length - 1));
+        this.slides.forEach((s, k) => {
+            s.classList.toggle('active', k === this.current);
+            s.classList.toggle('visible', k === this.current);
+        });
+        this.progress.style.width = ((this.current + 1) / this.slides.length * 100) + '%';
+        history.replaceState(null, '', '#' + (this.current + 1));
+    }
+}
+const deck = new SlidePresentation();
+
+/* ===========================================
+   MODO EDICIÓN EN LÍNEA
+   Pasa el cursor por la esquina superior izquierda o pulsa E.
+   Los cambios se guardan en este navegador; Ctrl/Cmd+S descarga el HTML editado.
+   =========================================== */
+const editor = {
+    isActive: false,
+    key: 'tesis-centenario-edits-v3',
+    // Huella del archivo tal como se cargó: si el HTML cambia, los borradores antiguos se ignoran
+    fp: (() => { let h = 0; const s = [...document.querySelectorAll('.slide')].map(x => x.innerHTML).join('');
+        for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return String(h); })(),
+    targets() { return document.querySelectorAll('.slide h1, .slide h2, .slide h3, .slide p, .slide li, .slide blockquote, .slide .kicker, .slide span:not(.arrow):not(.dia):not(.bar-g)'); },
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('editing', this.isActive);
+        document.getElementById('editToggle').classList.toggle('active', this.isActive);
+        this.targets().forEach(el => el.setAttribute('contenteditable', this.isActive ? 'true' : 'false'));
+        if (!this.isActive) this.save();
+    },
+    save() {
+        try {
+            const data = [...document.querySelectorAll('.slide')].map(s => s.innerHTML);
+            localStorage.setItem(this.key, JSON.stringify({ fp: this.fp, data }));
+        } catch (e) { /* almacenamiento no disponible */ }
+    },
+    restore() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(this.key) || 'null');
+            const slides = document.querySelectorAll('.slide');
+            if (!saved || saved.fp !== this.fp) return;
+            const data = saved.data;
+            if (Array.isArray(data) && data.length === slides.length) slides.forEach((s, i) => (s.innerHTML = data[i]));
+        } catch (e) { /* ignorar */ }
+    },
+    download() {
+        this.targets().forEach(el => el.removeAttribute('contenteditable'));
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+        a.download = 'presentacion-tesis-editada.html';
+        a.click();
+        if (this.isActive) this.targets().forEach(el => el.setAttribute('contenteditable', 'true'));
+    }
+};
+editor.restore();
+deck.show(deck.current);
+
+const editToggle = document.getElementById('editToggle');
+const hotzone = document.getElementById('editHotzone');
+let hideTimeout = null;
+editToggle.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('click', () => editor.toggleEditMode());
+hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); editToggle.classList.add('show'); });
+hotzone.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+editToggle.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!editor.isActive) editToggle.classList.remove('show'); }, 400); });
+document.addEventListener('keydown', (e) => {
+    if ((e.key === 'e' || e.key === 'E') && !e.target.isContentEditable && !e.metaKey && !e.ctrlKey) editor.toggleEditMode();
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); editor.save(); editor.download(); }
+});
+document.addEventListener('input', () => { if (editor.isActive) editor.save(); });
+
+/* ===========================================
+   ÍNDICE EMERGENTE
+   Se arma desde los atributos data-toc de cada diapositiva.
+   =========================================== */
+const toc = {
+    el: document.getElementById('toc'),
+    btn: document.getElementById('tocBtn'),
+    list: document.getElementById('tocList'),
+    colors: ['var(--navy)','var(--blue)','var(--cerulean)','var(--sky)','var(--teal)','var(--purple)','var(--red)','var(--coral)','var(--yellow)','var(--pale)'],
+    entries: [],
+    build() {
+        document.getElementById('deckStage').appendChild(this.btn);
+        const _show = deck.show.bind(deck);
+        deck.show = (i) => { _show(i); this.place(); };
+        document.querySelectorAll('.toc-tiles').forEach(g => g.dataset.tiles.split(',').forEach(t => {
+            const img = document.createElement('img'); img.src = `assets/t${t}.png`; img.alt = ''; g.appendChild(img); }));
+        const slides = [...document.querySelectorAll('.slide')];
+        slides.forEach((s, i) => { if (s.dataset.toc) this.entries.push({ i, label: s.dataset.toc, n: s.dataset.tocN || '' }); });
+        this.entries.forEach((e, k) => {
+            const b = document.createElement('button');
+            b.innerHTML = `<i style="background:${this.colors[k % this.colors.length]}"></i><span class="n">${e.n}</span><span class="t">${e.label}</span><span class="k">${String(e.i + 1).padStart(2, '0')}</span>`;
+            b.addEventListener('click', () => { deck.show(e.i); this.close(); });
+            e.btn = b; this.list.appendChild(b);
+        });
+        // Las paradas de la diapositiva "Ruta" también saltan a su sección
+        const byNum = Object.fromEntries(this.entries.filter(e => e.n).map(e => [e.n, e.i]));
+        document.querySelectorAll('.route .item').forEach(it => {
+            const n = it.querySelector('b')?.textContent.trim();
+            if (n in byNum) { it.dataset.go = byNum[n]; it.addEventListener('click', () => { if (!editor.isActive) deck.show(byNum[n]); }); }
+        });
+        this.byNum = byNum;
+        this.btn.addEventListener('click', () => this.toggle());
+        document.querySelectorAll('.pagenum').forEach(p => { p.title = 'Abrir índice'; p.addEventListener('click', () => this.open()); });
+        document.getElementById('tocClose').addEventListener('click', () => this.close());
+        this.el.addEventListener('click', (e) => { if (e.target === this.el) this.close(); });
+    },
+    place() {
+        const s = deck.slides[deck.current];
+        const pos = s.querySelector('.cover-grid') ? 'cover' : s.querySelector('.close-grid') ? 'close'
+                  : s.dataset.chrome === 'section' ? 'section' : 'content';
+        this.btn.dataset.pos = pos;
+    },
+    isOpen() { return this.el.classList.contains('open'); },
+    mark() {
+        let cur = null;
+        this.entries.forEach(e => { if (e.i <= deck.current) cur = e; });
+        this.entries.forEach(e => e.btn.classList.toggle('current', e === cur));
+    },
+    open() { this.mark(); this.el.classList.add('open'); document.body.classList.add('toc-open'); this.btn.setAttribute('aria-expanded', 'true');
+        (this.list.querySelector('.current') || this.list.firstChild).focus(); },
+    close() { this.el.classList.remove('open'); document.body.classList.remove('toc-open'); this.btn.setAttribute('aria-expanded', 'false'); this.btn.blur(); },
+    toggle() { this.isOpen() ? this.close() : this.open(); }
+};
+toc.build();
+toc.place();
+// Teclas del índice: se registran en fase de captura para adelantarse a la navegación del deck
+document.addEventListener('keydown', (e) => {
+    if (e.target.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'i' || e.key === 'I') { e.preventDefault(); e.stopImmediatePropagation(); toc.toggle(); return; }
+    if (toc.isOpen()) {
+        if (e.key === 'Escape') { toc.close(); }
+        else if (/^[1-9]$/.test(e.key) && toc.byNum['0' + e.key] !== undefined) { deck.show(toc.byNum['0' + e.key]); toc.close(); }
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            const bs = [...toc.list.children]; const k = bs.indexOf(document.activeElement);
+            bs[(k + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus();
+        }
+        else if (e.key === 'Enter' && document.activeElement.parentElement === toc.list) { document.activeElement.click(); }
+        e.preventDefault(); e.stopImmediatePropagation();
+        return;
+    }
+    if (/^[1-9]$/.test(e.key) && toc.byNum['0' + e.key] !== undefined && !editor.isActive) { deck.show(toc.byNum['0' + e.key]); e.stopImmediatePropagation(); }
+}, true);
+window.addEventListener('wheel', (e) => { if (toc.isOpen()) e.stopImmediatePropagation(); }, { capture: true, passive: true });
+</script>
+</body>
+</html>
