@@ -341,6 +341,42 @@ body.editing .toc-btn { display: none; }
 .belief:has(.exs) .def { font-size: 26px; margin-top: 10px; }
 .belief:has(.exs) .q { font-size: 38px; padding-top: 20px; }
 .belief:has(.exs) .q small { font-size: 19px; margin-top: 8px; }
+
+/* Ciencias para la Ciudadanía: argumento + cuatro módulos */
+.cpc { top: 250px; bottom: 140px; display: flex; flex-direction: column; }
+.cpc-arg { display: grid; grid-template-columns: 1fr 50px 1fr 50px 1.1fr; align-items: stretch; }
+.cpc-arg > div { background: rgba(255,255,255,.6); padding: 16px 24px; border-left: 6px solid var(--pale); }
+.cpc-arg > div.hl { background: var(--navy); border-left-color: var(--yellow); }
+.cpc-arg > div.hl b, .cpc-arg > div.hl span { color: #fff; }
+.cpc-arg b { display: block; font: 600 19px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: var(--blue); }
+.cpc-arg span { display: block; font: 400 21px/1.3 var(--font-display); color: var(--ink); margin-top: 4px; }
+.cpc-arg .arr { display: grid; place-items: center; font-style: normal; font-size: 34px; }
+.cpc-mods { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 24px; min-height: 0; }
+.mod { background: var(--white); display: flex; flex-direction: column; }
+.mod-h { padding: 14px 24px 16px; color: #fff; min-height: 104px; }
+.mod-h small { display: block; font: 600 16px var(--font-display); letter-spacing: .16em; text-transform: uppercase; opacity: .9; }
+.mod-h b { display: block; font: 600 25px/1.2 var(--font-display); margin-top: 2px; }
+.mod-d { font: 400 20px/1.38 var(--font-display); color: var(--ink); padding: 16px 24px 0; }
+.mod-e { margin-top: auto; padding: 14px 24px 20px; border-top: 2px dashed rgba(36,88,141,.18); margin-left: 24px; margin-right: 24px; padding-left: 0; padding-right: 0; }
+.mod-e > span { display: block; font: 600 16px var(--font-display); letter-spacing: .16em; text-transform: uppercase; }
+.mod-e ul { list-style: none; margin-top: 6px; }
+.mod-e li { position: relative; padding-left: 20px; font: 500 20px/1.32 var(--font-display); color: var(--navy); margin-top: 8px; }
+.mod-e li::before { content: ""; position: absolute; left: 0; top: 9px; width: 9px; height: 9px; background: currentColor; opacity: .5; }
+
+/* Coherencia metodológica: objetivo → recolección → análisis → resultado */
+.coh { top: 250px; bottom: 140px; display: grid; grid-template-rows: auto repeat(4, 1fr); gap: 14px; }
+.coh-head, .coh-row { display: grid; grid-template-columns: 380px 44px 1fr 44px 1.15fr 44px 250px; align-items: stretch; }
+.coh-head span { font: 600 17px var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--blue); padding: 0 4px; }
+.coh-row .arr { display: grid; place-items: center; font-style: normal; font-size: 30px; }
+.coh-oe { background: var(--white); border-left: 10px solid; padding: 12px 20px; display: flex; flex-direction: column; justify-content: center; }
+.coh-oe .tag { align-self: flex-start; }
+.coh-oe p { font: 500 19px/1.28 var(--font-display); color: var(--navy); margin-top: 8px; }
+.coh-c { background: var(--white); padding: 12px 16px; display: flex; flex-wrap: wrap; align-content: center; gap: 8px; }
+.coh-c span { font: 400 18px/1.25 var(--font-display); color: var(--ink); background: rgba(54,169,225,.12); border-left: 4px solid var(--sky); padding: 7px 12px; }
+.coh-c.ana span { background: rgba(48,182,190,.12); border-left-color: var(--teal); }
+.coh-r { color: #fff; padding: 12px 20px; display: flex; flex-direction: column; justify-content: center; }
+.coh-r b { font: 600 22px/1.2 var(--font-display); }
+.coh-r small { font: 400 17px var(--font-display); opacity: .9; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -471,6 +507,40 @@ body.editing .toc-btn { display: none; }
             <p style="font-size:30px; margin-top:24px">de la producción empírica en didáctica de la biología (2010–2023) estudia las <b>creencias del profesorado</b>.</p>
             <p class="cite" style="margin-top:18px">Cofré et al., 2025</p>
         </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     05b · CIENCIAS PARA LA CIUDADANÍA Y EPIGENÉTICA
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t11.png" alt="">Ciencias para la Ciudadanía · 3° y 4° Medio</div>
+        <h2 class="title reveal d2">Epigenética: un hilo entre los cuatro módulos</h2>
+    </div>
+    <div class="body cpc">
+        <div class="cpc-arg reveal d3">
+            <div><b>Formación disciplinar</b><span>El profesorado se forma en Biología o en Química, con poca práctica integrando saberes.</span></div>
+            <i class="arr">→</i>
+            <div><b>CpC pide integrar</b><span>Sus módulos plantean problemas multicausales que ninguna disciplina resuelve sola.</span></div>
+            <i class="arr">→</i>
+            <div class="hl"><b>Propuesta</b><span>La epigenética como problemática sociocientífica que conecta los cuatro módulos.</span></div>
+        </div>
+        <div class="cpc-mods">
+            <div class="mod reveal d4"><div class="mod-h" style="background:var(--teal)"><small>Módulo 1</small><b>Bienestar y salud</b></div>
+                <p class="mod-d">Salud física y mental, alimentación y actividad física, y decisiones informadas sobre el propio bienestar.</p>
+                <div class="mod-e"><span style="color:var(--teal)">Con epigenética</span><ul><li>Dieta, estrés y ejercicio modifican la metilación del ADN.</li><li>Hambruna holandesa (1944–45): efectos en la salud de la descendencia.</li></ul></div></div>
+            <div class="mod reveal d5"><div class="mod-h" style="background:var(--red)"><small>Módulo 2</small><b>Seguridad, prevención y autocuidado</b></div>
+                <p class="mod-d">Riesgos cotidianos para la salud, exposición a sustancias y conductas de prevención.</p>
+                <div class="mod-e"><span style="color:var(--red)">Con epigenética</span><ul><li>El tabaco deja marcas de metilación medibles en la sangre.</li><li>Bisfenol A de los plásticos: un disruptor con efectos epigenéticos.</li></ul></div></div>
+            <div class="mod reveal d6"><div class="mod-h" style="background:var(--blue)"><small>Módulo 3</small><b>Ambiente y sostenibilidad</b></div>
+                <p class="mod-d">Relación sociedad–ambiente: contaminación, cambio climático y uso responsable de los recursos.</p>
+                <div class="mod-e"><span style="color:var(--blue)">Con epigenética</span><ul><li>Material particulado y pesticidas alteran marcas epigenéticas.</li><li>Tortugas marinas: la temperatura de incubación define el sexo de las crías.</li></ul></div></div>
+            <div class="mod reveal d7"><div class="mod-h" style="background:var(--purple)"><small>Módulo 4</small><b>Tecnología y sociedad</b></div>
+                <p class="mod-d">Desarrollos científico-tecnológicos, sus usos y sus implicancias éticas y sociales.</p>
+                <div class="mod-e"><span style="color:var(--purple)">Con epigenética</span><ul><li>Relojes epigenéticos y tests comerciales de «edad biológica».</li><li>Fármacos epigenéticos contra el cáncer y edición del epigenoma.</li></ul></div></div>
+        </div>
+        <p class="cite reveal d8" style="margin-top:14px">Módulos según Mineduc, 2020 · ejemplos ilustrativos de contenidos posibles</p>
     </div>
 </section>
 
@@ -941,6 +1011,55 @@ body.editing .toc-btn { display: none; }
             <div class="rowc"><span class="num" style="color:var(--red)">2</span><div><b>Consentimiento y asentimiento</b><p>Docentes en formación, apoderados y estudiantes; transcripciones anonimizadas.</p></div></div>
             <div class="rowc"><span class="num" style="color:var(--red)">3</span><div><b>Separación de roles</b><p>Participación voluntaria e independiente de toda evaluación; devolución de los análisis al cierre.</p></div></div>
             <div class="rowc"><span class="num" style="color:var(--red)">4</span><div><b>Self-study y deseabilidad social</b><p>Un colega crítico revisa el registro; las brechas entre lo declarado y lo registrado se tratan como dato.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     22b · COHERENCIA: OBJETIVOS → RECOLECCIÓN → ANÁLISIS
+     ========================================================= -->
+<section class="slide">
+    <div class="hdr">
+        <div class="kicker reveal d1"><img src="assets/t04.png" alt="">Coherencia metodológica</div>
+        <h2 class="title reveal d2">Cómo se responde cada objetivo</h2>
+    </div>
+    <div class="body coh">
+        <div class="coh-head reveal d2"><span>Objetivo específico</span><i></i><span>Estrategias de recolección</span><i></i><span>Técnicas de análisis</span><i></i><span>Resultado</span></div>
+        <div class="coh-row reveal d3">
+            <div class="coh-oe" style="border-color:var(--sky)"><b class="tag" style="background:var(--sky)">OE1</b><p>Caracterizar las creencias y su relación con las explicaciones en el aula</p></div>
+            <i class="arr">→</i>
+            <div class="coh-c"><span>Viñetas pre (validadas por Delphi)</span><span>Audiograbación de clases</span><span>Bitácoras EEE</span></div>
+            <i class="arr">→</i>
+            <div class="coh-c ana"><span>Codificación del eje creencia y nivel de representación</span><span>Repetición entre episodios + convergencia con viñetas</span><span>V de Aiken (validación)</span></div>
+            <i class="arr">→</i>
+            <div class="coh-r" style="background:var(--sky)"><b>Perfil inicial</b><small>Línea base del tránsito</small></div>
+        </div>
+        <div class="coh-row reveal d4">
+            <div class="coh-oe" style="border-color:var(--blue)"><b class="tag" style="background:var(--blue)">OE2</b><p>Analizar la trayectoria reflexiva mediante el noticing</p></div>
+            <i class="arr">→</i>
+            <div class="coh-c"><span>Bitácoras EEE (≥ 6 episodios)</span><span>Sesiones de discusión audiograbadas</span></div>
+            <i class="arr">→</i>
+            <div class="coh-c ana"><span>Matriz ALACT</span><span>Rúbrica van Es adaptada (qué · cómo · foco)</span><span>Alfa de Krippendorff (20 % doble codificación)</span></div>
+            <i class="arr">→</i>
+            <div class="coh-r" style="background:var(--blue)"><b>Trayectoria por FID</b><small>Documenta el fenómeno</small></div>
+        </div>
+        <div class="coh-row reveal d5">
+            <div class="coh-oe" style="border-color:var(--red)"><b class="tag" style="background:var(--red)">OE3</b><p>Identificar los componentes del espacio IBD que contribuyen al tránsito</p></div>
+            <i class="arr">→</i>
+            <div class="coh-c"><span>Tres fuentes por episodio: aula, bitácora y discusión</span><span>Viñetas post</span></div>
+            <i class="arr">→</i>
+            <div class="coh-c ana"><span>Mapa de trazabilidad caso a caso</span><span>Triangulación por episodio</span><span>Patrones condición del taller ↔ cambio</span></div>
+            <i class="arr">→</i>
+            <div class="coh-r" style="background:var(--red)"><b>Condiciones del tránsito</b><small>Responde la pregunta</small></div>
+        </div>
+        <div class="coh-row reveal d6">
+            <div class="coh-oe" style="border-color:var(--navy)"><b class="tag" style="background:var(--navy)">OE4</b><p>Proponer principios de diseño para espacios formativos basados en el noticing</p></div>
+            <i class="arr">→</i>
+            <div class="coh-c"><span>Resultados de las iteraciones 1 y 2</span><span>Registro self-study con colega crítico</span></div>
+            <i class="arr">→</i>
+            <div class="coh-c ana"><span>Comparación constante entre iteraciones</span><span>Refinamiento de principios v1 → v2</span></div>
+            <i class="arr">→</i>
+            <div class="coh-r" style="background:var(--navy)"><b>Principios de diseño</b><small>Producto transferible</small></div>
         </div>
     </div>
 </section>
